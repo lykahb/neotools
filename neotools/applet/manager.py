@@ -76,15 +76,14 @@ def install_applet(device, content: bytes, force=False):
 
         # NeoManager has a loop receiving a message with condition on ENOMEM.
         # Perhaps that only matters for updating ROM.
-        retry_count = 10
-        while retry_count > 0:
+        for _ in range(10):
             try:
                 receive_message(device, MessageConst.RESPONSE_FINALIZE_WRITING_APPLET, timeout=5000)
                 break
             except USBError as e:
                 logger.info(f'Waiting for finalization, {e}')
-                pass  # likely this is a timeout
-            retry_count -= 1
+        else:
+            raise NeotoolsError('The device did not acknowledge applet finalization.')
 
         print('Finalized writing the applet')
 
