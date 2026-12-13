@@ -80,6 +80,7 @@ def install_applet(device, content: bytes, force=False):
         while retry_count > 0:
             try:
                 receive_message(device, MessageConst.RESPONSE_FINALIZE_WRITING_APPLET, timeout=5000)
+                break
             except USBError as e:
                 logger.info(f'Waiting for finalization, {e}')
                 pass  # likely this is a timeout
